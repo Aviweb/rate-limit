@@ -131,6 +131,34 @@ The test suite includes:
 - Rate limit header verification
 - Input validation (422 on missing fields)
 
+## Deploy to Google Cloud Run (Free Tier)
+
+### Prerequisites
+
+- [Google Cloud SDK](https://cloud.google.com/sdk/docs/install) installed
+- A GCP project with billing enabled (free tier still requires a billing account — no charges within limits)
+
+### Deploy
+
+```bash
+# Authenticate and set your project
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+
+# Deploy directly from source (builds the Dockerfile via Cloud Build)
+gcloud run deploy rate-limit-api \
+  --source . \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars RATE_LIMIT_MAX_REQUESTS=5,RATE_LIMIT_WINDOW_SECONDS=60
+```
+
+This single command builds the container image, pushes it to Artifact Registry, and deploys to Cloud Run. The output will include your live service URL.
+
+### Note
+
+Cloud Run scales to zero after inactivity, which clears in-memory rate limit state. This is fine for a demo. For persistence, connect the Redis backend to [Memorystore for Redis](https://cloud.google.com/memorystore) via the `REDIS_URL` env var.
+
 ## Design Decisions
 
 ### Why Sliding Window Log (not Fixed Window or Token Bucket)?
@@ -166,4 +194,5 @@ The `RateLimiter` abstract base class lets the app swap between in-memory and Re
 2. **Queueing with backpressure** — instead of rejecting, queue excess requests with a bounded queue and process them as capacity frees up (e.g., using `asyncio.Queue` or a dedicated task queue like Celery).
 3. **Configurable per-user limits** — store rate limit tiers (free/pro/enterprise) so different users have different quotas.
 4. **Graceful degradation** — if Redis is unreachable, fall back to in-memory with a warning rather than returning 500s.
-5. **Cloud deployment** — Dockerfile + Azure Container Apps or AWS ECS Fargate configuration with a managed Redis (Azure Cache for Redis / ElastiCache).
+5. **Observability** — add Prometheus metrics (`rate_limit_accepted_total`, `rate_limit_rejected_total`, latency histograms) and structured JSON logging.
+6. **Cloud scaling** — connect to Memorystore for Redis on GCP so rate limit state is shared across Cloud Run instances.
