@@ -22,7 +22,7 @@ A production-considerate API service with per-user sliding-window rate limiting,
 
 ```bash
 # Clone and enter the project
-git clone <repo-url>
+https://github.com/Aviweb/rate-limit.git
 cd rate-limit
 
 # Create virtual environment and install dependencies
@@ -165,7 +165,5 @@ The `RateLimiter` abstract base class lets the app swap between in-memory and Re
 1. **Distributed rate limiting with Lua scripts** — replace Redis pipeline with a single `EVAL` Lua script for true atomicity (the current pipeline is near-atomic but not fully).
 2. **Queueing with backpressure** — instead of rejecting, queue excess requests with a bounded queue and process them as capacity frees up (e.g., using `asyncio.Queue` or a dedicated task queue like Celery).
 3. **Configurable per-user limits** — store rate limit tiers (free/pro/enterprise) so different users have different quotas.
-4. **Observability** — add Prometheus metrics (`rate_limit_accepted_total`, `rate_limit_rejected_total`, latency histograms) and structured JSON logging.
-5. **Graceful degradation** — if Redis is unreachable, fall back to in-memory with a warning rather than returning 500s.
-6. **Docker Compose** — ship a `docker-compose.yml` with the API + Redis for one-command local setup.
-7. **Cloud deployment** — Dockerfile + Azure Container Apps or AWS ECS Fargate configuration with a managed Redis (Azure Cache for Redis / ElastiCache).
+4. **Graceful degradation** — if Redis is unreachable, fall back to in-memory with a warning rather than returning 500s.
+5. **Cloud deployment** — Dockerfile + Azure Container Apps or AWS ECS Fargate configuration with a managed Redis (Azure Cache for Redis / ElastiCache).
