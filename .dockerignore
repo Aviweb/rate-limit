@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.pytest_cache/
+tests/
+*.egg-info/
+.env
+README.md
+pytest.ini
+.cursor/
